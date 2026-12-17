@@ -1,0 +1,25 @@
+{
+  "name": "campusfix",
+  "version": "1.0.0",
+  "description": "CampusFix — campus maintenance & complaint ticketing (MERN)",
+  "private": true,
+  "scripts": {
+    "install:all": "npm install && npm install --prefix server && npm install --prefix client",
+    "dev": "concurrently -n api,web -c blue,magenta \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "seed": "npm run seed --prefix server",
+    "test": "npm test --prefix server && npm test --prefix client",
+    "lint": "npm run lint --prefix server && npm run lint --prefix client",
+    "format": "prettier --write \"server/{src,tests}/**/*.js\" \"client/src/**/*.{js,jsx,css}\"",
+    "format:check": "prettier --check \"server/{src,tests}/**/*.js\" \"client/src/**/*.{js,jsx,css}\"",
+    "build": "npm run build --prefix client",
+    "start": "cross-env NODE_ENV=production npm start --prefix server"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "cross-env": "^10.1.0",
+    "prettier": "^3.10.3"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

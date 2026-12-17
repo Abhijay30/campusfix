@@ -1,0 +1,14 @@
+# Optional: run MongoDB locally with Docker instead of installing it.
+#   docker compose up -d
+services:
+  mongo:
+    image: mongo:7
+    container_name: campusfix-mongo
+    ports:
+      - '27017:27017'
+    volumes:
+      - campusfix-data:/data/db
+    restart: unless-stopped
+
+volumes:
+  campusfix-data:
