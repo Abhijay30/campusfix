@@ -90,20 +90,7 @@ open ──assign──▶ assigned ──start──▶ in_progress ──resol
 
 ## Architecture
 
-```mermaid
-flowchart LR
-  subgraph Browser["React app (Vite)"]
-    Pages --> Hooks["useApi / useAuth"] --> Axios["api/http.js<br/>JWT + error normalising"]
-  end
-  Axios -- "/api (JSON)" --> Routes
-  subgraph API["Express API"]
-    Routes --> MW["requireAuth → requireRole → validate(zod)"]
-    MW --> Controllers --> Services["ticket.service<br/>ticketWorkflow (pure rules)<br/>sla"]
-    Services --> Models["Mongoose models"]
-    Controllers -. errors .-> EH["central errorHandler"]
-  end
-  Models --> DB[(MongoDB)]
-```
+![CampusFix architecture: React client, Express API layers, MongoDB](docs/architecture.svg)
 
 ### Request lifecycle (example: a technician marks a ticket resolved)
 
@@ -141,6 +128,7 @@ campusfix/
 │       ├── pages/                 # Login/Register, Dashboard, Tickets, New, Detail, Team
 │       ├── utils/                 # formatting + client-side validation
 │       └── test/                  # Vitest + Testing Library
+├── docs/architecture.svg          # architecture diagram
 ├── docs/screenshots/              # app screenshots
 ├── docs/code0/                    # Code0 session screenshots
 └── docker-compose.yml             # optional local MongoDB

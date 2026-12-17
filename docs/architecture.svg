@@ -1,0 +1,195 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="880" viewBox="0 0 1240 880" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <title>CampusFix architecture</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/>
+    </marker>
+    <marker id="arrowA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3b4bc8"/>
+    </marker>
+    <style>
+      .panel { fill: #f6f7fb; stroke: #d6d9e4; stroke-width: 1.5; }
+      .box { fill: #ffffff; stroke: #c9cdda; stroke-width: 1.2; }
+      .accent { fill: #eef0ff; stroke: #3b4bc8; stroke-width: 1.5; }
+      .note { fill: #fffbea; stroke: #d9b84a; stroke-width: 1.2; stroke-dasharray: 5 4; }
+      .ph { font-size: 17px; font-weight: 700; fill: #111827; }
+      .ps { font-size: 12px; fill: #6b7280; }
+      .h { font-size: 14px; font-weight: 700; fill: #1f2937; }
+      .t { font-size: 12px; fill: #4b5563; }
+      .s { font-size: 11px; fill: #4b5563; }
+      .code { font-family: Consolas, 'SFMono-Regular', Menlo, monospace; }
+      .flow { stroke: #4b5563; stroke-width: 1.6; fill: none; }
+      .req { stroke: #3b4bc8; stroke-width: 2; fill: none; }
+      .res { stroke: #3b4bc8; stroke-width: 2; fill: none; stroke-dasharray: 6 4; }
+      .lbl { font-size: 11.5px; fill: #3b4bc8; font-weight: 600; }
+    </style>
+  </defs>
+
+  <rect width="1240" height="880" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="30" y="44" font-size="24" font-weight="800" fill="#111827">CampusFix — architecture</text>
+  <text x="30" y="70" class="ps" font-size="13">React client → Express REST API → MongoDB. Business rules live in one pure module; the API tells the UI which actions are allowed.</text>
+
+  <!-- ============ CLIENT ============ -->
+  <rect x="30" y="100" width="320" height="560" rx="14" class="panel"/>
+  <text x="50" y="130" class="ph">Browser</text>
+  <text x="50" y="148" class="ps">React 19 · React Router · Vite</text>
+
+  <rect x="50" y="166" width="280" height="76" rx="10" class="box"/>
+  <text x="66" y="190" class="h">Pages</text>
+  <text x="66" y="210" class="t">Login · Register · Dashboard · Tickets</text>
+  <text x="66" y="228" class="t">New ticket · Ticket detail · Team</text>
+
+  <rect x="50" y="262" width="280" height="76" rx="10" class="box"/>
+  <text x="66" y="286" class="h">Components</text>
+  <text x="66" y="306" class="t">TicketActions · TicketForm · Comments</text>
+  <text x="66" y="324" class="t">Timeline · ProtectedRoute · Layout</text>
+
+  <rect x="50" y="358" width="280" height="76" rx="10" class="box"/>
+  <text x="66" y="382" class="h">Auth state &amp; data loading</text>
+  <text x="66" y="402" class="t">AuthContext · useAuth</text>
+  <text x="66" y="420" class="t">useApi (load, reload, error state)</text>
+
+  <rect x="50" y="454" width="280" height="92" rx="10" class="accent"/>
+  <text x="66" y="478" class="h code">api/http.js <tspan class="h" font-family="-apple-system, 'Segoe UI', Roboto, sans-serif">(Axios)</tspan></text>
+  <text x="66" y="498" class="t">attaches the JWT from localStorage</text>
+  <text x="66" y="516" class="t">normalises failures → ApiRequestError</text>
+  <text x="66" y="534" class="t">(message, status, field errors)</text>
+
+  <rect x="50" y="566" width="280" height="76" rx="10" class="note"/>
+  <text x="66" y="590" class="h">UI shows only allowed actions</text>
+  <text x="66" y="610" class="t">buttons are rendered from the</text>
+  <text x="66" y="628" class="t">server's <tspan class="code">permissions</tspan> object</text>
+
+  <line x1="190" y1="242" x2="190" y2="258" class="flow" marker-end="url(#arrow)"/>
+  <line x1="190" y1="338" x2="190" y2="354" class="flow" marker-end="url(#arrow)"/>
+  <line x1="190" y1="434" x2="190" y2="450" class="flow" marker-end="url(#arrow)"/>
+
+  <!-- ============ REQUEST / RESPONSE ============ -->
+  <path d="M330,500 H390 V279 H436" class="req" marker-end="url(#arrowA)"/>
+  <text transform="translate(382,470) rotate(-90)" class="lbl">JSON over /api · Bearer JWT</text>
+
+  <path d="M436,610 H350" class="res" marker-end="url(#arrowA)"/>
+  <text x="358" y="600" class="lbl">ticket +</text>
+  <text x="358" y="630" class="lbl">permissions</text>
+
+  <!-- ============ API ============ -->
+  <rect x="420" y="100" width="530" height="760" rx="14" class="panel"/>
+  <text x="440" y="130" class="ph">Express API</text>
+  <text x="440" y="148" class="ps">Node 22 · app.js builds the app, server.js connects and listens</text>
+
+  <rect x="440" y="166" width="490" height="52" rx="10" class="box"/>
+  <text x="456" y="188" class="h">Global middleware</text>
+  <text x="456" y="207" class="t">helmet · cors (CLIENT_ORIGIN) · express.json (100 kb) · morgan</text>
+
+  <!-- Routes -->
+  <rect x="440" y="234" width="490" height="100" rx="10" class="box"/>
+  <text x="456" y="256" class="h">Routes</text>
+  <rect x="456" y="266" width="224" height="26" rx="6" fill="#f3f4f6"/>
+  <text x="466" y="284" class="s" font-size="10.5"><tspan class="code" font-weight="700">/api/auth</tspan> — login, register (rate-limited)</text>
+  <rect x="690" y="266" width="224" height="26" rx="6" fill="#f3f4f6"/>
+  <text x="702" y="284" class="s"><tspan class="code" font-weight="700">/api/tickets</tspan> — CRUD, status, assign</text>
+  <rect x="456" y="298" width="224" height="26" rx="6" fill="#f3f4f6"/>
+  <text x="468" y="316" class="s"><tspan class="code" font-weight="700">/api/users</tspan> — admin only</text>
+  <rect x="690" y="298" width="224" height="26" rx="6" fill="#f3f4f6"/>
+  <text x="702" y="316" class="s"><tspan class="code" font-weight="700">/api/health</tspan> — API + DB status</text>
+
+  <!-- Guards -->
+  <rect x="440" y="354" width="490" height="68" rx="10" class="box"/>
+  <text x="456" y="377" class="h">requireAuth → requireRole → validate (zod)</text>
+  <text x="456" y="397" class="t">verifies the JWT and reloads the user on every request,</text>
+  <text x="456" y="413" class="t">checks role, then validates params, query and body</text>
+
+  <!-- Controllers -->
+  <rect x="440" y="442" width="490" height="48" rx="10" class="box"/>
+  <text x="456" y="464" class="h">Controllers</text>
+  <text x="456" y="481" class="t">thin HTTP adapters: call a service, send its result</text>
+
+  <!-- Services -->
+  <rect x="440" y="510" width="490" height="136" rx="10" class="box"/>
+  <text x="456" y="533" class="h">Services</text>
+  <rect x="456" y="544" width="150" height="88" rx="8" fill="#f3f4f6"/>
+  <text x="468" y="566" class="h code" font-size="12.5">ticket.service</text>
+  <text x="468" y="585" class="s">loads and saves tickets</text>
+  <text x="468" y="601" class="s">404 if not yours to see</text>
+  <text x="468" y="617" class="s">writes history entries</text>
+  <rect x="616" y="544" width="150" height="88" rx="8" class="accent"/>
+  <text x="628" y="566" class="h code" font-size="12.5">ticketWorkflow</text>
+  <text x="628" y="585" class="s">pure rules, no DB</text>
+  <text x="628" y="601" class="s code">assertTransition</text>
+  <text x="628" y="617" class="s code">permissionsFor</text>
+  <rect x="776" y="544" width="138" height="88" rx="8" fill="#f3f4f6"/>
+  <text x="788" y="566" class="h code" font-size="12.5">sla</text>
+  <text x="788" y="585" class="s">dueAt from priority</text>
+  <text x="788" y="601" class="s">overdue flag</text>
+  <text x="788" y="617" class="s">(urgent = 4 h)</text>
+
+  <!-- Models -->
+  <rect x="440" y="666" width="490" height="120" rx="10" class="box"/>
+  <text x="456" y="689" class="h">Mongoose models</text>
+  <rect x="456" y="700" width="150" height="72" rx="8" fill="#f3f4f6"/>
+  <text x="468" y="721" class="h" font-size="13">User</text>
+  <text x="468" y="740" class="s">bcrypt password hash</text>
+  <text x="468" y="756" class="s">student · staff · admin</text>
+  <rect x="616" y="700" width="150" height="72" rx="8" fill="#f3f4f6"/>
+  <text x="628" y="721" class="h" font-size="13">Ticket</text>
+  <text x="628" y="740" class="s">embedded comments</text>
+  <text x="628" y="756" class="s">+ history, dueAt</text>
+  <rect x="776" y="700" width="138" height="72" rx="8" fill="#f3f4f6"/>
+  <text x="788" y="721" class="h" font-size="13">Counter</text>
+  <text x="788" y="740" class="s">ticket numbers</text>
+  <text x="788" y="756" class="s code">CF-0001, CF-0002</text>
+
+  <!-- Error handler -->
+  <rect x="440" y="802" width="490" height="44" rx="10" class="note"/>
+  <text x="456" y="822" class="h" font-size="13">errorHandler</text>
+  <text x="552" y="822" class="t">ApiError, zod, Mongoose, JWT and</text>
+  <text x="552" y="838" class="t">duplicate-key errors → clean JSON with the right status</text>
+
+  <!-- API internal flow -->
+  <line x1="685" y1="218" x2="685" y2="230" class="flow" marker-end="url(#arrow)"/>
+  <line x1="685" y1="334" x2="685" y2="350" class="flow" marker-end="url(#arrow)"/>
+  <line x1="685" y1="422" x2="685" y2="438" class="flow" marker-end="url(#arrow)"/>
+  <line x1="685" y1="490" x2="685" y2="506" class="flow" marker-end="url(#arrow)"/>
+  <line x1="685" y1="646" x2="685" y2="662" class="flow" marker-end="url(#arrow)"/>
+  <!-- service -> workflow -->
+  <line x1="606" y1="588" x2="612" y2="588" class="flow" marker-end="url(#arrow)"/>
+
+  <!-- ============ RIGHT COLUMN ============ -->
+  <!-- Dev -->
+  <rect x="980" y="100" width="230" height="120" rx="12" class="box"/>
+  <text x="996" y="126" class="h">Development</text>
+  <text x="996" y="148" class="s"><tspan class="code">npm run dev</tspan> runs both:</text>
+  <text x="996" y="166" class="s">Vite on :5173 proxies /api to</text>
+  <text x="996" y="182" class="s">the API port read from</text>
+  <text x="996" y="198" class="s code">server/.env (PORT)</text>
+
+  <!-- Prod -->
+  <rect x="980" y="236" width="230" height="104" rx="12" class="box"/>
+  <text x="996" y="262" class="h">Production</text>
+  <text x="996" y="284" class="s"><tspan class="code">npm run build</tspan> → client/dist</text>
+  <text x="996" y="302" class="s">Express serves the React app</text>
+  <text x="996" y="320" class="s">and /api from one origin</text>
+
+  <!-- Tests -->
+  <rect x="980" y="356" width="230" height="140" rx="12" class="box"/>
+  <text x="996" y="382" class="h">Tests</text>
+  <text x="996" y="404" class="s">API — node:test + supertest</text>
+  <text x="996" y="420" class="s">against in-memory MongoDB</text>
+  <text x="996" y="436" class="s">+ workflow &amp; SLA unit tests (66)</text>
+  <text x="996" y="462" class="s">Client — Vitest +</text>
+  <text x="996" y="478" class="s">Testing Library (19)</text>
+
+  <!-- MongoDB cylinder -->
+  <g transform="translate(1010,640)">
+    <path d="M0,18 v100 a85,18 0 0 0 170,0 v-100" fill="#e8f5ec" stroke="#2f8f57" stroke-width="1.6"/>
+    <ellipse cx="85" cy="18" rx="85" ry="18" fill="#d3eedd" stroke="#2f8f57" stroke-width="1.6"/>
+    <text x="85" y="70" text-anchor="middle" font-size="17" font-weight="700" fill="#14532d">MongoDB</text>
+    <text x="85" y="90" text-anchor="middle" class="s">users · tickets · counters</text>
+    <text x="85" y="108" text-anchor="middle" class="s">local · Docker · Atlas</text>
+  </g>
+
+  <path d="M930,726 H1006" class="flow" marker-end="url(#arrow)"/>
+  <text x="940" y="716" class="s">Mongoose</text>
+</svg>
